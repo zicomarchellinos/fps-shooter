@@ -42,7 +42,7 @@ button{font-family:inherit;cursor:pointer}
 #banner{position:absolute;top:26%;left:0;right:0;text-align:center;opacity:0;transition:opacity .3s;text-shadow:0 3px 14px #000}
 #banner .b1{font-family:Impact,sans-serif;font-size:clamp(38px,9vw,84px);letter-spacing:.14em;color:#f5eedd;line-height:1}
 #banner .b2{font-size:clamp(12px,2.6vw,17px);letter-spacing:.4em;color:#e8a33d;margin-top:6px}
-#killfeed{position:absolute;top:calc(84px + env(safe-area-inset-top,0px));right:14px;text-align:right;font-size:14px;letter-spacing:.14em;color:#f0e6cc;text-shadow:0 2px 5px #000}
+#killfeed{position:absolute;top:calc(100px + env(safe-area-inset-top,0px));right:14px;text-align:right;font-size:14px;letter-spacing:.14em;color:#f0e6cc;text-shadow:0 2px 5px #000}
 #killfeed div{margin-bottom:3px;animation:feedin .18s ease-out}
 #killfeed b{color:#ffb02e}
 @keyframes feedin{from{transform:translateX(18px);opacity:0}to{transform:none;opacity:1}}
@@ -70,6 +70,14 @@ button{font-family:inherit;cursor:pointer}
 #topbtns{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;display:flex;gap:8px;pointer-events:auto}
 .iconbtn{width:46px;height:46px;border:1px solid rgba(232,226,212,.4);background:rgba(14,13,9,.6);color:#f0e6cc;font-size:17px}
 .iconbtn:active{background:rgba(232,163,61,.5)}
+/* FPS + connection status pill */
+#connstat{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));right:12px;z-index:30;display:flex;align-items:center;gap:7px;max-width:calc(100vw - 24px);padding:6px 10px;background:rgba(12,11,8,.62);border:1px solid rgba(232,226,212,.28);font-size:11.5px;letter-spacing:.12em;color:#e8e2d4;pointer-events:none;white-space:nowrap}
+#connfps{font-weight:700;color:#f5eedd}
+#connstat .cdot{width:8px;height:8px;border-radius:50%;background:#8d8268;flex:0 0 auto}
+#connstat .cdot.ok{background:#69d66f;box-shadow:0 0 6px rgba(105,214,111,.8)}
+#connstat .cdot.warn{background:#ffb02e;box-shadow:0 0 6px rgba(255,176,46,.8)}
+#connstat .cdot.bad{background:#e0341f;box-shadow:0 0 6px rgba(224,52,31,.8)}
+#conntext{overflow:hidden;text-overflow:ellipsis}
 /* touch controls */
 #touch{position:fixed;inset:0;z-index:11;pointer-events:none;display:none}
 #stick{position:absolute;left:18px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:118px;height:118px;border:1.5px solid rgba(240,230,204,.4);border-radius:50%;background:rgba(14,13,9,.3);pointer-events:auto;touch-action:none}
@@ -218,6 +226,8 @@ body.creative #killfeed{top:calc(332px + env(safe-area-inset-top,0px))}
   <div id="healthbox"><div class="hl" id="hplabel">INTEGRITY</div><div id="hpnum">100</div><div id="hpbar"><div id="hpfill"></div></div></div>
   <div id="ammobox"><div id="weaponname">AR-15 CARBINE</div><div id="ammo">30<small> / 120</small></div><div id="grenades">FRAG ×3</div></div>
 </div>
+
+<div id="connstat" role="status" aria-label="FPS dan status koneksi"><span id="connfps">-- FPS</span><span class="cdot off" id="conndot"></span><span id="conntext">OFFLINE</span></div>
 
 <div id="touch">
   <div id="stick"><div id="sticknub"></div></div>
@@ -1769,7 +1779,8 @@ window.addEventListener("resize",function(){
 var net={online:false,isHost:false,peer:null,conns:{},hostConn:null,myId:null,code:null,
  started:false,connecting:false,leaving:false,lastState:0,lastSnap:0,respawnAt:0,
  applyingFeed:false,applyingBanner:false,applyingDestruct:false,applyingBuild:false,
- enemySeq:1,joinTimer:null,createTimer:null};
+ enemySeq:1,joinTimer:null,createTimer:null,pingMs:null,pingAt:0,pongAt:0,
+ lostAt:0,lostLabel:"",signalingDown:false};
 var remotes={};
 var SHARE_BASE="https://zmsg.my.id/fps-shooter/";
 var PEER_OPTS={debug:0,config:{iceServers:[
@@ -1793,6 +1804,41 @@ function netStatus(msg,isErr){
 function setNetBusy(busy){
  net.connecting=busy;
  $("btncreateonline").disabled=busy;$("btnjoinsrv").disabled=busy;}
+/* ---- FPS + connection status pill (menu lobby & in-game) ---- */
+var perfStat={last:0,avg:0,shownAt:0};
+function markLost(label){net.lostAt=performance.now();net.lostLabel=label||"TERPUTUS";}
+function updateConnStatus(){
+ var dot=$("conndot"),txt=$("conntext");if(!dot||!txt)return;
+ var cls="off",label="OFFLINE",players=1;
+ if(game.server&&game.server.players&&game.server.players.length)
+  players=game.server.players.length;
+ if(net.isHost)players=Math.max(players,1+Object.keys(net.conns).length);
+ if(net.connecting){cls="warn";label="MENGHUBUNGKAN\u2026";}
+ else if(net.online){
+  label=(net.isHost?"HOST":"TAMU")+(net.code?" \u00b7 "+net.code:"")+" \u00b7 "+players+" PEMAIN";
+  if(net.pingMs!=null&&performance.now()-net.pongAt<6000)
+   label+=" \u00b7 "+Math.round(net.pingMs)+" MS";
+  if(net.signalingDown){cls="warn";label+=" \u00b7 MENYAMBUNG ULANG";}
+  else cls="ok";
+ }else if(net.lostAt&&performance.now()-net.lostAt<7000){
+  cls="bad";label=net.lostLabel||"TERPUTUS";
+ }else if(!navigator.onLine){cls="bad";label="TIDAK ADA INTERNET";}
+ else if(game.server&&!game.server.online){
+  label="LOKAL (BOT)"+(game.server.code?" \u00b7 "+game.server.code:"")+" \u00b7 "+players+" PEMAIN";}
+ dot.className="cdot "+cls;txt.textContent=label;}
+function perfFrame(now){
+ if(perfStat.last){
+  var d=now-perfStat.last;
+  if(d>0&&d<250){var inst=1000/d;
+   perfStat.avg=perfStat.avg?perfStat.avg+(inst-perfStat.avg)*0.06:inst;}}
+ perfStat.last=now;
+ if(now-perfStat.shownAt>=500){perfStat.shownAt=now;
+  var el=$("connfps");
+  if(el)el.textContent=(perfStat.avg?Math.round(perfStat.avg):"--")+" FPS";
+  updateConnStatus();}}
+window.addEventListener("online",updateConnStatus);
+window.addEventListener("offline",updateConnStatus);
+updateConnStatus();
 function netSend(conn,msg){try{if(conn&&conn.open)conn.send(msg);}catch(e){}}
 function netBroadcast(msg,exceptId){
  if(!netHost())return;
@@ -2116,6 +2162,14 @@ function hostHandle(conn,msg){
    if(entry&&entry.state)entry.state.inGame=false;
    if(remotes[conn.peer])remotes[conn.peer].inGame=false;
    break;
+  case "ping":
+   netSend(conn,{t:"pong",ts:msg.ts});break;
+  case "pong":{
+   if(entry&&msg.ts){entry.ping=performance.now()-msg.ts;
+    var sum=0,n=0;
+    for(var pid in net.conns)if(net.conns[pid].ping!=null){sum+=net.conns[pid].ping;n++;}
+    if(n){net.pingMs=sum/n;net.pongAt=performance.now();}}
+   break;}
   case "bye":
    try{conn.close();}catch(e){}
    break;
@@ -2181,9 +2235,16 @@ function guestHandle(msg){
    if(game.state!=="menu")exitToMenu();
    netStatus("Host kembali ke lobby. Menunggu host memulai lagi…",false);
    break;
+  case "ping":
+   netToHost({t:"pong",ts:msg.ts});break;
+  case "pong":
+   if(msg.ts){var rtt=performance.now()-msg.ts;
+    net.pingMs=net.pingMs==null?rtt:net.pingMs*0.6+rtt*0.4;
+    net.pongAt=performance.now();}
+   break;
   case "hostgone":
    netStatus("Host keluar, room ditutup. Buat room baru atau gabung room lain.",true);
-   cleanupOnline();
+   cleanupOnline();markLost("TERPUTUS");
    if(game.state!=="menu")exitToMenu();
    break;
  }}
@@ -2201,6 +2262,7 @@ function cleanupOnline(){
  if(net.peer){try{net.peer.destroy();}catch(e){}}
  net.online=false;net.isHost=false;net.peer=null;net.conns={};net.hostConn=null;
  net.myId=null;net.code=null;net.started=false;net.respawnAt=0;player.dead=false;
+ net.pingMs=null;net.signalingDown=false;
  clearRemotes();setNetBusy(false);
  if(game.server&&game.server.online){
   game.server=null;$("lobby").classList.add("hidden");}
@@ -2208,7 +2270,7 @@ function cleanupOnline(){
 function leaveOnline(){
  if(netHost())netBroadcast({t:"hostgone"});
  else if(netGuest())netToHost({t:"bye"});
- cleanupOnline();
+ cleanupOnline();net.lostAt=0;
  netStatus("Kamu keluar dari room online.",false);}
 function setupHostConn(conn){
  conn.on("data",function(msg){hostHandle(conn,msg);});
@@ -2226,6 +2288,7 @@ function createOnline(){
  audio();stopLobbyFill();
  if(typeof Peer==="undefined"){peerUnavailable();return;}
  if(net.online)cleanupOnline();
+ net.lostAt=0;
  setNetBusy(true);
  netStatus("Membuat room online… menghubungi server PeerJS.",false);
  var tries=0;
@@ -2240,13 +2303,14 @@ function createOnline(){
   net.createTimer=setTimeout(function(){
    if(!opened&&net.peer===peer){
     try{peer.destroy();}catch(e){}
-    setNetBusy(false);
+    setNetBusy(false);markLost("GAGAL TERHUBUNG");
     netStatus("Gagal membuat room: server PeerJS tidak merespons. Coba lagi, atau main mode lokal.",true);}
   },15000);
   peer.on("open",function(id){
    opened=true;
    if(net.createTimer){clearTimeout(net.createTimer);net.createTimer=null;}
    net.online=true;net.isHost=true;net.myId=id;net.code=code;net.started=false;
+   net.signalingDown=false;net.pingMs=null;
    game.server={online:true,isHost:true,
     name:($("srvname").value||"").trim()||"Sector 7 Squad",code:code,
     mode:game.mode,difficulty:game.difficulty,
@@ -2259,7 +2323,7 @@ function createOnline(){
   });
   peer.on("connection",function(conn){setupHostConn(conn);});
   peer.on("disconnected",function(){
-   if(!net.leaving&&net.online){try{peer.reconnect();}catch(e){}}});
+   if(!net.leaving&&net.online){net.signalingDown=true;try{peer.reconnect();}catch(e){}}});
   peer.on("error",function(err){
    var type=err&&err.type;
    if(type==="unavailable-id"&&!opened&&tries<6){
@@ -2267,11 +2331,12 @@ function createOnline(){
     attempt();return;}
    if(!opened){
     if(net.createTimer){clearTimeout(net.createTimer);net.createTimer=null;}
-    setNetBusy(false);
+    setNetBusy(false);markLost("GAGAL TERHUBUNG");
     netStatus("Gagal membuat room online ("+(type||"error")+"). Periksa koneksi internet lalu coba lagi.",true);
     try{peer.destroy();}catch(e){}
     if(net.peer===peer)net.peer=null;
    }else if(type==="network"||type==="server-error"){
+    net.signalingDown=true;
     netStatus("Koneksi ke server PeerJS terputus ("+type+"). Pemain yang sudah terhubung tetap bisa bermain.",true);}
   });
  }
@@ -2286,6 +2351,7 @@ function joinOnline(){
   netStatus("Kode tidak valid. Formatnya BLK-XXXX, contoh BLK-7K2P.",true);
   tone(300,200,0.12,0.16,"square");return;}
  if(net.online)cleanupOnline();
+ net.lostAt=0;
  setNetBusy(true);
  netStatus("Menghubungkan ke room "+code+"…",false);
  var peer;
@@ -2295,11 +2361,11 @@ function joinOnline(){
  var gotLobby=false;
  net.joinTimer=setTimeout(function(){
   if(!gotLobby){
-   cleanupOnline();
+   cleanupOnline();markLost("GAGAL TERHUBUNG");
    netStatus("Room "+code+" tidak ditemukan atau host sedang offline. Periksa kodenya, pastikan host sudah membuat room, lalu coba lagi.",true);}
  },20000);
  peer.on("open",function(id){
-  net.myId=id;
+  net.myId=id;net.signalingDown=false;net.pingMs=null;
   var conn=peer.connect(peerIdFor(code),{reliable:true});
   net.hostConn=conn;
   conn.on("open",function(){
@@ -2312,29 +2378,30 @@ function joinOnline(){
    if(net.leaving)return;
    if(gotLobby){
     netStatus("Koneksi ke host terputus, room ditutup. Buat room baru atau gabung room lain.",true);
-    cleanupOnline();
+    cleanupOnline();markLost("TERPUTUS");
     if(game.state!=="menu")exitToMenu();}
   });
   conn.on("error",function(){
    if(!gotLobby){
     if(net.joinTimer){clearTimeout(net.joinTimer);net.joinTimer=null;}
-    cleanupOnline();
+    cleanupOnline();markLost("GAGAL TERHUBUNG");
     netStatus("Gagal terhubung ke room "+code+". Periksa kode dan koneksi internet, lalu coba lagi.",true);}
   });
  });
  peer.on("disconnected",function(){
-  if(!net.leaving&&net.online){try{peer.reconnect();}catch(e){}}});
+  if(!net.leaving&&net.online){net.signalingDown=true;try{peer.reconnect();}catch(e){}}});
  peer.on("error",function(err){
   var type=err&&err.type;
   if(type==="peer-unavailable"&&!gotLobby){
    if(net.joinTimer){clearTimeout(net.joinTimer);net.joinTimer=null;}
-   cleanupOnline();
+   cleanupOnline();markLost("GAGAL TERHUBUNG");
    netStatus("Room "+code+" tidak ditemukan. Pastikan host sudah membuat room dan kodenya benar.",true);
   }else if(!gotLobby&&(type==="network"||type==="server-error"||type==="socket-error"||type==="socket-closed")){
    if(net.joinTimer){clearTimeout(net.joinTimer);net.joinTimer=null;}
-   cleanupOnline();
+   cleanupOnline();markLost("GAGAL TERHUBUNG");
    netStatus("Koneksi PeerJS gagal ("+type+"). Periksa internet lalu coba lagi.",true);
   }else if(gotLobby&&(type==="network"||type==="server-error")){
+   net.signalingDown=true;
    netStatus("Koneksi ke server PeerJS terputus ("+type+"), sesi dengan host mungkin ikut putus.",true);}
  });}
 
@@ -2342,6 +2409,9 @@ function joinOnline(){
 function netUpdate(dt,now){
  if(!net.online)return;
  updateRemotes(dt);
+ if(now-net.pingAt>=2000){net.pingAt=now;
+  var pm={t:"ping",ts:now};
+  if(netGuest())netToHost(pm);else if(netHost())netBroadcast(pm);}
  if(player.dead&&net.respawnAt&&now>=net.respawnAt&&game.state==="playing")
   netRespawn();
  if(now-net.lastState>=66){
@@ -2504,6 +2574,7 @@ function frame(){
  requestAnimationFrame(frame);
  try{
   var dt=Math.min(clock.getDelta(),0.05),now=performance.now();
+  perfFrame(now);
   if(typeof net!=="undefined"&&net.online)netUpdate(dt,now);
   if(game.state==="menu"||game.state==="victory"||game.state==="over"){
    game.menuT+=dt;
