@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>FPS Shooter — Operation Blackout</title>
-  <script type="module" crossorigin src="./assets/index-DLT0wso7.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CFXVT_7l.css">
+  <script type="module" crossorigin src="./assets/index-1fB-lhfI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Bk6QeqW9.css">
 </head>
 <body>
 <div id="game"></div>
@@ -46,6 +46,7 @@
     <div><b>F</b> pukul melee · <b>E</b> interaksi</div>
     <div><b>V/T</b> kamera · <b>J</b> quest + misi cerita</div>
     <div><b>C</b> jongkok · <b>R</b> reload</div>
+    <div><b>O</b> daftar user online</div>
   </div>
   <div id="questtracker" style="display:none">
     <div id="questhead"><span id="questarrow">➤</span><span id="questtitle">QUEST</span><span id="questdist"></span></div>
@@ -93,6 +94,19 @@
 
 <div id="connstat" role="status" aria-label="FPS dan status koneksi"><span id="connfps">-- FPS</span><span class="cdot off" id="conndot"></span><span id="conntext">OFFLINE</span></div>
 
+<div id="onlinebar" role="complementary" aria-label="Pemain yang sedang online">
+  <button id="onlinehead" type="button" aria-label="Buka atau tutup daftar pemain online">
+    <span class="odot"></span><span id="onlinecount">ONLINE · 1</span><span id="onlinechev">▾</span>
+  </button>
+  <div id="onlinebody">
+    <div id="onlinelist"></div>
+    <div id="onlinefoot">
+      <label id="onlinetogglewrap"><input type="checkbox" id="onlinetoggle" checked> Tampilkan status online</label>
+      <div id="onlinenote"></div>
+    </div>
+  </div>
+</div>
+
 <div id="touch">
   <div id="stick"><div id="sticknub"></div></div>
   <button class="tbtn" id="btnfire">FIRE</button>
@@ -114,6 +128,7 @@
   <button class="tbtn pillbtn" id="btnquest">QUEST</button>
   <button class="tbtn" id="btnmelee">PUKUL</button>
   <button class="tbtn pillbtn" id="btncam">KAMERA</button>
+  <button class="tbtn pillbtn" id="btnonline">ONLINE</button>
   <div id="driveui">
     <button class="dbtn" id="btnsteerl" aria-label="Belok kiri">◀</button>
     <button class="dbtn" id="btnsteerr" aria-label="Belok kanan">▶</button>
@@ -287,6 +302,7 @@
       <label>SFX <input type="range" id="volsfx" min="0" max="100" value="80" aria-label="Volume efek suara"></label>
       <button id="btnmute2">MUTE</button>
       <span style="letter-spacing:.06em;text-transform:none">Musik &amp; SFX orisinal prosedural, bebas lisensi</span>
+      <label style="letter-spacing:.06em;text-transform:none"><input type="checkbox" id="onlineopt" checked> Tampilkan status online (bar ONLINE, tombol O)</label>
     </div>
     <div id="gtatabs" role="tablist" aria-label="Kategori menu">
       <button class="gtatab sel" data-gtab="main">MAIN</button>
@@ -444,7 +460,7 @@
         </div>
       </div>
     </div>
-    <div id="gtafooter"><span><b>ENTER</b> PILIH</span><span><b>ESC</b> KEMBALI</span><span><b>↑↓←→</b> NAVIGASI</span><span><b>J</b> QUEST</span><span><b>V</b> KAMERA</span></div>
+    <div id="gtafooter"><span><b>ENTER</b> PILIH</span><span><b>ESC</b> KEMBALI</span><span><b>↑↓←→</b> NAVIGASI</span><span><b>J</b> QUEST</span><span><b>V</b> KAMERA</span><span><b>O</b> ONLINE</span></div>
   </div>
 </div>
 
