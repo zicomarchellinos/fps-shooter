@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>FPS Shooter — Operation Blackout</title>
-  <script type="module" crossorigin src="./assets/index-DE6wEzq9.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BdZQi1jJ.css">
+  <script type="module" crossorigin src="./assets/index-BKahQCbX.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Lpas6SpQ.css">
 </head>
 <body>
 <div id="game"></div>
@@ -31,12 +31,32 @@
     <div id="ammo">30<small> / 150</small></div>
     <div id="reloadbar"><div id="reloadfill"></div></div>
     <div id="grenades"><span id="grenadeicon"><svg viewBox="0 0 16 20" aria-hidden="true"><rect x="6" y="0" width="4" height="3"/><rect x="10" y="1" width="5" height="2" transform="rotate(24 10 1)"/><rect x="5" y="3" width="6" height="3"/><ellipse cx="8" cy="13" rx="6.4" ry="6.8"/><path d="M3 10h10M2.6 13.5h10.8M3.4 17h9.2" stroke="rgba(12,11,8,.55)" stroke-width="1.1" fill="none"/></svg></span><span>BOM FRAG</span><b id="grenadecount">×3</b><span id="grenadepips"><i></i><i></i><i></i><i></i><i></i></span><span id="grenadestatus">SIAP</span></div>
-    <div id="keyhints">R RELOAD · G BOM · 1–4 / Q SENJATA · E MASUK GEDUNG / INTERAKSI</div>
+    <div id="keyhints">R RELOAD · G BOM · 1–4 / Q SENJATA · E MASUK GEDUNG / INTERAKSI · J QUEST</div>
   </div>
   <div id="weaponbar" role="group" aria-label="Pilihan senjata"></div>
   <div id="vehprompt"></div>
   <div id="doorprompt"></div>
   <div id="areaname"></div>
+  <div id="moneybox">$ 0</div>
+  <div id="meleeobj"><div class="mo-label">MELEE COMBAT</div><div class="mo-text">Pukul target dari dekat (F)</div></div>
+  <div id="controlspanel">
+    <div class="cp-title">KONTROL</div>
+    <div><b>WASD</b> jalan · <b>Shift</b> lari</div>
+    <div><b>Klik</b> tembak · <b>RMB</b> bidik</div>
+    <div><b>F</b> pukul melee · <b>E</b> interaksi</div>
+    <div><b>V/T</b> kamera · <b>J</b> quest</div>
+    <div><b>C</b> jongkok · <b>R</b> reload</div>
+  </div>
+  <div id="questtracker" style="display:none">
+    <div id="questhead"><span id="questarrow">➤</span><span id="questtitle">QUEST</span><span id="questdist"></span></div>
+    <div id="questobj"></div>
+    <div id="questprog"></div>
+    <div id="questhint">J · DAFTAR QUEST</div>
+  </div>
+  <div id="questlog" class="hidden" role="dialog" aria-label="Daftar quest">
+    <div id="questloghead"><span>DAFTAR QUEST</span><button id="questclose" aria-label="Tutup daftar quest">✕</button></div>
+    <div id="questlist"></div>
+  </div>
   <div id="speedo">
     <div id="vehname">MOBIL</div>
     <div><span id="vehgear">N</span><span id="speednum">0<small> KM/J</small></span></div>
@@ -65,6 +85,9 @@
   <button class="tbtn conly pillbtn" id="btnspawnmotor">+ MOTOR</button>
   <button class="tbtn" id="btnenter">NAIK MOBIL</button>
   <button class="tbtn" id="btndoor" style="display:none">MASUK</button>
+  <button class="tbtn pillbtn" id="btnquest">QUEST</button>
+  <button class="tbtn" id="btnmelee">PUKUL</button>
+  <button class="tbtn pillbtn" id="btncam">KAMERA</button>
   <div id="driveui">
     <button class="dbtn" id="btnsteerl" aria-label="Belok kiri">◀</button>
     <button class="dbtn" id="btnsteerr" aria-label="Belok kanan">▶</button>
