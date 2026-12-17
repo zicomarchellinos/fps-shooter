@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>FPS Shooter — Operation Blackout</title>
-  <script type="module" crossorigin src="./assets/index-Ol9MKVkN.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dvg47Vhv.css">
+  <script type="module" crossorigin src="./assets/index-DLT0wso7.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CFXVT_7l.css">
 </head>
 <body>
 <div id="game"></div>
@@ -44,7 +44,7 @@
     <div><b>WASD</b> jalan · <b>Shift</b> lari</div>
     <div><b>Klik</b> tembak · <b>RMB</b> bidik</div>
     <div><b>F</b> pukul melee · <b>E</b> interaksi</div>
-    <div><b>V/T</b> kamera · <b>J</b> quest</div>
+    <div><b>V/T</b> kamera · <b>J</b> quest + misi cerita</div>
     <div><b>C</b> jongkok · <b>R</b> reload</div>
   </div>
   <div id="questtracker" style="display:none">
@@ -56,6 +56,32 @@
   <div id="questlog" class="hidden" role="dialog" aria-label="Daftar quest">
     <div id="questloghead"><span>DAFTAR QUEST</span><button id="questclose" aria-label="Tutup daftar quest">✕</button></div>
     <div id="questlist"></div>
+  </div>
+  <div id="storytracker" style="display:none">
+    <div id="storyhead"><span id="storyarrow">➤</span><span id="storytitle">MISI CERITA</span><span id="storydist"></span></div>
+    <div id="storyobj"></div>
+    <div id="storyprog"></div>
+  </div>
+  <div id="storyprompt"></div>
+  <div id="cutscene" class="hidden" role="dialog" aria-label="Dialog cerita">
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+    <button id="cutskip" type="button">LEWATI ▸▸</button>
+    <div id="cutbox">
+      <div id="cutname">BU RATNA</div>
+      <div id="cuttext"></div>
+      <div id="cutchoices"></div>
+      <div id="cutnext">E / KLIK · LANJUT</div>
+    </div>
+  </div>
+  <div id="tamat" class="hidden" role="dialog" aria-label="Cerita selesai">
+    <div id="tamatcard">
+      <div id="tamatkicker">MISI CERITA SELESAI</div>
+      <div id="tamattitle">TAMAT</div>
+      <div id="tamattext">Kampung kembali aman. Terima kasih sudah menjaga kota kita.</div>
+      <div id="tamatstats"></div>
+      <button id="tamatbtn" type="button">LANJUT JALAN-JALAN ▸</button>
+    </div>
   </div>
   <div id="speedo">
     <div id="vehname">MOBIL</div>
