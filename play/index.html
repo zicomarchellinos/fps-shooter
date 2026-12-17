@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>FPS Shooter — Operation Blackout</title>
-  <script type="module" crossorigin src="./assets/index-BKahQCbX.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Lpas6SpQ.css">
+  <script type="module" crossorigin src="./assets/index-Ol9MKVkN.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Dvg47Vhv.css">
 </head>
 <body>
 <div id="game"></div>
@@ -96,6 +96,19 @@
     <button class="dbtn" id="btndrift">DRIFT</button>
     <button class="dbtn" id="btnhorn">KLAKSON</button>
     <button class="dbtn" id="btnexitveh">TURUN</button>
+  </div>
+</div>
+
+<div id="gtaload" role="dialog" aria-label="Memuat game">
+  <div class="loadart on" data-load="0"><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="700" fill="#f2a65a"/><circle cx="880" cy="300" r="150" fill="#fff3d6"/><use href="#sil-monument" x="330" y="210" width="560" height="420" color="#241a12"/><use href="#sil-skyline" x="0" y="470" width="1200" height="230" color="#3a2417" opacity=".8"/></svg></div>
+  <div class="loadart" data-load="1"><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="700" fill="#7fc4d8"/><circle cx="240" cy="150" r="80" fill="#fff8e0"/><path fill="#e8d8a8" d="M0 520h1200v180H0z"/><path fill="#3f7d5a" d="M0 700V600q300-60 600-20t600 10v110z"/><g stroke="#2e5a3a" stroke-width="10" fill="none" stroke-linecap="round"><path d="M180 620q-6-140 30-230M210 390q-70-40-120-20M210 390q10-70 70-90M210 390q70-30 110 10"/><path d="M980 630q8-150-24-240M956 390q-66-44-118-24M956 390q14-72 74-92M956 390q72-28 112 14"/></g></svg></div>
+  <div class="loadart" data-load="2"><svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="700" fill="#1c2a3a"/><circle cx="930" cy="210" r="130" fill="#e8a020" opacity=".85"/><use href="#sil-skyline" x="0" y="400" width="1200" height="300" color="#0d141c"/><use href="#sil-soldier" x="120" y="180" width="330" height="440" color="#0a0f14"/></svg></div>
+  <div id="loadshade"></div>
+  <div id="loadtitle">FPS <span>SHOOTER</span><small>OPERATION BLACKOUT · JAKARTA</small></div>
+  <div id="loadbottom">
+    <div id="loadtip">Tips: tekan E di pintu toko, bank, dan rumah warga untuk masuk.</div>
+    <div id="loadbarwrap"><div id="loadbar"></div></div>
+    <div id="loadpress">MEMUAT…</div>
   </div>
 </div>
 
@@ -227,7 +240,7 @@
   <div id="pshome">
     <div id="pstop">
       <div id="psbrand">FPS <span>SHOOTER</span><small>OPERATION BLACKOUT</small></div>
-      <div id="pstopright">
+      <div id="pstopright"><div id="wanted" title="Level buronan" aria-label="Level buronan">☆☆☆☆☆</div>
         <div id="pscoin" title="Balance coin"><span class="coinicon">●</span><span id="coinamt">0</span><small>COIN</small></div>
         <button id="pssound" aria-label="Pengaturan suara" title="Pengaturan suara">♪</button>
         <div id="psclock">--:--</div>
@@ -248,6 +261,13 @@
       <label>SFX <input type="range" id="volsfx" min="0" max="100" value="80" aria-label="Volume efek suara"></label>
       <button id="btnmute2">MUTE</button>
       <span style="letter-spacing:.06em;text-transform:none">Musik &amp; SFX orisinal prosedural, bebas lisensi</span>
+    </div>
+    <div id="gtatabs" role="tablist" aria-label="Kategori menu">
+      <button class="gtatab sel" data-gtab="main">MAIN</button>
+      <button class="gtatab" data-gtab="karakter">KARAKTER</button>
+      <button class="gtatab" data-gtab="toko">TOKO</button>
+      <button class="gtatab" data-gtab="profil">PROFIL</button>
+      <button class="gtatab" data-gtab="pengaturan">PENGATURAN</button>
     </div>
     <div id="pstiles" role="tablist" aria-label="Menu utama">
       <button class="pstile t-survival focus" data-tile="survival" aria-label="Survival">
@@ -293,7 +313,7 @@
         <div id="psinfotitle">Survival</div>
         <p id="psinfodesc"></p>
         <button id="btnstart">DEPLOY ▸</button>
-        <div id="pshint">← → PILIH MENU · ENTER BUKA</div>
+        <div id="pshint">↑↓ PILIH · ←→ KATEGORI · ENTER PILIH · ESC KEMBALI</div>
       </div>
       <div id="pspanels">
         <div class="pspanel" data-panel="survival">
@@ -398,6 +418,7 @@
         </div>
       </div>
     </div>
+    <div id="gtafooter"><span><b>ENTER</b> PILIH</span><span><b>ESC</b> KEMBALI</span><span><b>↑↓←→</b> NAVIGASI</span><span><b>J</b> QUEST</span><span><b>V</b> KAMERA</span></div>
   </div>
 </div>
 
@@ -678,6 +699,13 @@
 
 <div class="overlay hidden" id="pause">
   <div class="panel">
+    <div id="pausetabs" role="tablist" aria-label="Menu jeda">
+      <button class="ptab sel" data-ptab="peta">PETA</button>
+      <button class="ptab" data-ptab="quest">QUEST</button>
+      <button class="ptab" data-ptab="statistik">STATISTIK</button>
+      <button class="ptab" data-ptab="pengaturan">PENGATURAN</button>
+    </div>
+    <div id="pausebody"></div>
     <div class="kicker">TACTICAL PAUSE</div>
     <h1 style="font-size:clamp(44px,9vw,76px)">HOLD<br><span>POSITION</span></h1>
     <p class="brief" id="pausestats"></p>
