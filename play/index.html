@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>FPS Shooter — Operation Blackout</title>
+  <script type="module" crossorigin src="./assets/index-DE6wEzq9.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BdZQi1jJ.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="vignette"></div><div id="grain"></div><div id="damage"></div><div id="scope"></div>
+
+<div id="hud">
+  <canvas id="minimap" width="118" height="118"></canvas>
+  <div id="scorebox"><div class="sc" id="score">0</div><div class="sl">SCORE</div><div id="combo"></div><div id="hudcoins"></div></div>
+  <div id="objective"><div class="obj-label" id="objlabel">OBJECTIVE</div><div class="obj-text" id="objtext">CLEAR THE SECTOR</div><div id="servertag">SURVIVAL · SOLO</div><div id="compass">N · 000°</div></div>
+  <div id="topbtns"><button class="iconbtn" id="btnmute" aria-label="Sound on or off">♪</button><button class="iconbtn" id="btnpause" aria-label="Pause">▮▮</button></div>
+  <div id="killfeed"></div>
+  <div id="banner"><div class="b1" id="banner1">WAVE 1</div><div class="b2" id="banner2">HOSTILES INBOUND</div></div>
+  <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
+  <div id="hitmark"><i></i><i></i><i></i><i></i></div>
+  <div id="dirhit"><i></i></div>
+  <div id="reloadtip">RELOAD</div>
+  <div id="reloadring"><svg viewBox="0 0 68 68"><circle class="rr-bg" cx="34" cy="34" r="29"></circle><circle id="rrfill" cx="34" cy="34" r="29"></circle></svg><div id="rrlabel">RELOAD</div></div>
+  <div id="healthbox"><div class="hl" id="hplabel">INTEGRITY</div><div id="hpnum">100</div><div id="hpbar"><div id="hpfill"></div></div></div>
+  <div id="ammobox">
+    <div id="weaponname">AR-15 CARBINE</div>
+    <div id="ammo">30<small> / 150</small></div>
+    <div id="reloadbar"><div id="reloadfill"></div></div>
+    <div id="grenades"><span id="grenadeicon"><svg viewBox="0 0 16 20" aria-hidden="true"><rect x="6" y="0" width="4" height="3"/><rect x="10" y="1" width="5" height="2" transform="rotate(24 10 1)"/><rect x="5" y="3" width="6" height="3"/><ellipse cx="8" cy="13" rx="6.4" ry="6.8"/><path d="M3 10h10M2.6 13.5h10.8M3.4 17h9.2" stroke="rgba(12,11,8,.55)" stroke-width="1.1" fill="none"/></svg></span><span>BOM FRAG</span><b id="grenadecount">×3</b><span id="grenadepips"><i></i><i></i><i></i><i></i><i></i></span><span id="grenadestatus">SIAP</span></div>
+    <div id="keyhints">R RELOAD · G BOM · 1–4 / Q SENJATA · E MASUK GEDUNG / INTERAKSI</div>
+  </div>
+  <div id="weaponbar" role="group" aria-label="Pilihan senjata"></div>
+  <div id="vehprompt"></div>
+  <div id="doorprompt"></div>
+  <div id="areaname"></div>
+  <div id="speedo">
+    <div id="vehname">MOBIL</div>
+    <div><span id="vehgear">N</span><span id="speednum">0<small> KM/J</small></span></div>
+    <div id="vehhpbar"><div id="vehhpfill"></div></div>
+    <div id="vehkeys">W GAS · S REM/MUNDUR · A/D BELOK · SPACE DRIFT · H KLAKSON · E TURUN</div>
+  </div>
+</div>
+
+<div id="connstat" role="status" aria-label="FPS dan status koneksi"><span id="connfps">-- FPS</span><span class="cdot off" id="conndot"></span><span id="conntext">OFFLINE</span></div>
+
+<div id="touch">
+  <div id="stick"><div id="sticknub"></div></div>
+  <button class="tbtn" id="btnfire">FIRE</button>
+  <button class="tbtn" id="btnads">AIM</button>
+  <button class="tbtn" id="btnjump">JUMP</button>
+  <button class="tbtn" id="btnreload" aria-label="Reload amunisi"><span class="cdring"></span><span class="blabel" id="reloadlabel">RELOAD</span></button>
+  <button class="tbtn" id="btngrenade" aria-label="Lempar bom frag"><span class="cdring"></span><span class="blabel">BOM</span><span class="bbadge" id="grenadebadge">3</span></button>
+  <button class="tbtn" id="btncrouch">CROUCH</button>
+  <button class="tbtn conly" id="btnfly">FLY</button>
+  <button class="tbtn conly flyonly" id="btnup">▲ UP</button>
+  <button class="tbtn conly flyonly" id="btndown">▼ DN</button>
+  <button class="tbtn conly pillbtn" id="btnbuild">BANGUN</button>
+  <button class="tbtn conly pillbtn" id="btntype">TIPE: CRATE</button>
+  <button class="tbtn conly pillbtn" id="btnspawn">+ MUSUH</button>
+  <button class="tbtn conly pillbtn" id="btnspawncar">+ MOBIL</button>
+  <button class="tbtn conly pillbtn" id="btnspawnmotor">+ MOTOR</button>
+  <button class="tbtn" id="btnenter">NAIK MOBIL</button>
+  <button class="tbtn" id="btndoor" style="display:none">MASUK</button>
+  <div id="driveui">
+    <button class="dbtn" id="btnsteerl" aria-label="Belok kiri">◀</button>
+    <button class="dbtn" id="btnsteerr" aria-label="Belok kanan">▶</button>
+    <button class="dbtn" id="btngas">GAS</button>
+    <button class="dbtn" id="btnbrake">REM</button>
+    <button class="dbtn" id="btndrift">DRIFT</button>
+    <button class="dbtn" id="btnhorn">KLAKSON</button>
+    <button class="dbtn" id="btnexitveh">TURUN</button>
+  </div>
+</div>
+
+<div class="overlay" id="menu">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="sil-skyline" viewBox="0 0 600 300">
+        <path fill="currentColor" d="M0 300V170h44v130zM52 300V110h38v190zM98 300V150h30l14-22v172zM150 300V80h46v220zM204 300V140h34v160zM246 300V100h28l12 18v182zM294 300V160h48v140zM350 300V70h42v230zM400 300V130h36v170zM444 300V95h30l16 24v181zM498 300V150h44v150zM550 300V120h50v180z"/>
+      </symbol>
+      <symbol id="sil-soldier" viewBox="0 0 300 400">
+        <path fill="currentColor" d="M150 30a56 56 0 0 1 56 56l8 12H86l8-12a56 56 0 0 1 56-56z"/>
+        <rect fill="currentColor" x="116" y="94" width="68" height="62" rx="20"/>
+        <path fill="currentColor" d="M54 400V258q0-62 62-84l34-13 34 13q62 22 62 84v142z"/>
+        <rect fill="currentColor" x="18" y="242" width="268" height="18" rx="7" transform="rotate(-23 152 251)"/>
+        <rect fill="currentColor" x="150" y="252" width="17" height="44" rx="5" transform="rotate(-23 158 274)"/>
+        <rect fill="currentColor" x="238" y="176" width="34" height="13" rx="5" transform="rotate(-23 255 182)"/>
+      </symbol>
+      <symbol id="sil-rifle" viewBox="0 0 520 170">
+        <path fill="currentColor" d="M8 78h150l14-16h120l10 12h150l58 8v14l-58 4H300l-8 34h-30l6-34h-84l-14 44h-34l18-44H92l-10 30H48l16-30H8z"/>
+        <rect fill="currentColor" x="196" y="34" width="66" height="17" rx="7"/>
+        <rect fill="currentColor" x="452" y="58" width="12" height="22"/>
+      </symbol>
+      <symbol id="sil-trophy" viewBox="0 0 300 380">
+        <path fill="currentColor" d="M70 30h160v96q0 74-62 96v44h44v34H88v-34h44v-44q-62-22-62-96z"/>
+        <path fill="currentColor" d="M70 52H28q-4 66 52 84l-6-30q-26-12-24-34h20zM230 52h42q4 66-52 84l6-30q26-12 24-34h-20z"/>
+        <rect fill="currentColor" x="62" y="318" width="176" height="30" rx="6"/>
+      </symbol>
+      <symbol id="sil-shield" viewBox="0 0 300 360">
+        <path fill="currentColor" d="M150 12l118 44v104q0 112-118 172Q32 272 32 160V56z"/>
+        <polyline points="92,178 134,222 214,128" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="sil-users" viewBox="0 0 420 320">
+        <circle fill="currentColor" cx="150" cy="105" r="62"/>
+        <path fill="currentColor" d="M28 320v-44q0-78 122-78t122 78v44z"/>
+        <circle fill="currentColor" cx="310" cy="125" r="50"/>
+        <path fill="currentColor" d="M232 320v-34q0-62 88-62t88 62v34z" opacity=".72"/>
+      </symbol>
+      <symbol id="sil-cube" viewBox="0 0 320 340">
+        <path fill="currentColor" d="M160 14l138 76v160l-138 76L22 250V90z" opacity=".92"/>
+        <path d="M22 90l138 76 138-76M160 166v160" stroke="rgba(255,255,255,.75)" stroke-width="13" fill="none"/>
+      </symbol>
+      <symbol id="sil-monument" viewBox="0 0 560 420">
+        <path fill="currentColor" d="M18 420V150h54v270zM84 420V96h44v324zM432 420V84h48v336zM492 420V170h50v250z" opacity=".8"/>
+        <ellipse fill="currentColor" cx="280" cy="392" rx="196" ry="27"/>
+        <ellipse fill="none" stroke="rgba(255,255,255,.55)" stroke-width="7" stroke-dasharray="26 18" cx="280" cy="392" rx="196" ry="27"/>
+        <path fill="currentColor" d="M238 384h84l-10-34h-64zM266 350h28l-5-128h-18z"/>
+        <circle fill="currentColor" cx="266" cy="196" r="15"/>
+        <circle fill="currentColor" cx="296" cy="196" r="15"/>
+        <path fill="currentColor" d="M252 224l8-26 12 4-6 24zM310 224l-8-26-12 4 6 24zM258 206l-38-30 9-14 34 27zM304 206l38-30-9-14-34 27z"/>
+        <path d="M226 356q-22-40-52-50M334 356q22-40 52-50M244 350q-12-34-34-48M316 350q12-34 34-48" stroke="rgba(210,235,245,.8)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="sil-nodes" viewBox="0 0 460 340">
+        <path d="M90 250L190 110l110 70 80-110M190 110l-40 150M300 180l30 90" stroke="currentColor" stroke-width="10" opacity=".65"/>
+        <circle fill="currentColor" cx="90" cy="250" r="34"/>
+        <circle fill="currentColor" cx="190" cy="110" r="44"/>
+        <circle fill="currentColor" cx="300" cy="180" r="36"/>
+        <circle fill="currentColor" cx="380" cy="70" r="30"/>
+        <circle fill="currentColor" cx="150" cy="262" r="26"/>
+        <circle fill="currentColor" cx="330" cy="272" r="28"/>
+      </symbol>
+    </defs>
+  </svg>
+  <div id="psbg" aria-hidden="true">
+    <div class="psart art-survival on" data-art="survival">
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <circle cx="905" cy="235" r="165" fill="#e0341f" opacity=".5"/>
+        <use href="#sil-skyline" x="0" y="430" width="1200" height="270" opacity=".55"/>
+        <use href="#sil-soldier" x="735" y="105" width="360" height="480"/>
+      </svg>
+    </div>
+    <div class="psart art-creative" data-art="creative">
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <circle cx="920" cy="220" r="150" fill="#e8a33d" opacity=".42"/>
+        <use href="#sil-skyline" x="0" y="450" width="1200" height="250" opacity=".5"/>
+        <use href="#sil-cube" x="760" y="130" width="330" height="350"/>
+      </svg>
+    </div>
+    <div class="psart art-map" data-art="map">
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <circle cx="905" cy="215" r="155" fill="#e8a33d" opacity=".45"/>
+        <use href="#sil-monument" x="620" y="185" width="540" height="405"/>
+      </svg>
+    </div>
+    <div class="psart art-multiplayer" data-art="multiplayer">
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <circle cx="910" cy="230" r="160" fill="#2c4a9e" opacity=".55"/>
+        <use href="#sil-skyline" x="0" y="450" width="1200" height="250" opacity=".5"/>
+        <use href="#sil-nodes" x="690" y="150" width="460" height="340"/>
+      </svg>
+    </div>
+    <div class="psart art-marketplace" data-art="marketplace">
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <circle cx="915" cy="240" r="155" fill="#e8a33d" opacity=".4"/>
+        <use href="#sil-skyline" x="0" y="460" width="1200" height="240" opacity=".45"/>
+        <use href="#sil-rifle" x="615" y="240" width="540" height="177"/>
+        <use href="#sil-rifle" x="665" y="405" width="440" height="144" opacity=".65"/>
+      </svg>
+    </div>
+    <div class="psart art-leaderboard" data-art="leaderboard">
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <circle cx="910" cy="225" r="160" fill="#d8a83d" opacity=".42"/>
+        <use href="#sil-skyline" x="0" y="470" width="1200" height="230" opacity=".45"/>
+        <use href="#sil-trophy" x="775" y="120" width="300" height="380"/>
+      </svg>
+    </div>
+    <div class="psart art-profile" data-art="profile">
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <circle cx="905" cy="235" r="165" fill="#e0341f" opacity=".42"/>
+        <circle cx="905" cy="235" r="205" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="5"/>
+        <use href="#sil-soldier" x="740" y="115" width="345" height="460"/>
+      </svg>
+    </div>
+    <div class="psart art-squads" data-art="squads">
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <circle cx="905" cy="230" r="158" fill="#2e7d5a" opacity=".5"/>
+        <use href="#sil-skyline" x="0" y="460" width="1200" height="240" opacity=".45"/>
+        <use href="#sil-users" x="690" y="175" width="450" height="343"/>
+      </svg>
+    </div>
+    <div class="psart art-security" data-art="security">
+      <svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <circle cx="910" cy="230" r="158" fill="#3d5a7d" opacity=".55"/>
+        <use href="#sil-skyline" x="0" y="470" width="1200" height="230" opacity=".45"/>
+        <use href="#sil-shield" x="780" y="115" width="295" height="354"/>
+      </svg>
+    </div>
+  </div>
+  <div id="psshade" aria-hidden="true"></div>
+  <div id="pshome">
+    <div id="pstop">
+      <div id="psbrand">FPS <span>SHOOTER</span><small>OPERATION BLACKOUT</small></div>
+      <div id="pstopright">
+        <div id="pscoin" title="Balance coin"><span class="coinicon">●</span><span id="coinamt">0</span><small>COIN</small></div>
+        <button id="pssound" aria-label="Pengaturan suara" title="Pengaturan suara">♪</button>
+        <div id="psclock">--:--</div>
+        <div id="psuser">
+          <div id="avatar">?</div>
+          <div id="psusermeta">
+            <div id="profilename">PEMAIN</div>
+            <div id="profilerank">LV 1 · ROOKIE</div>
+            <div id="xpbar"><div id="xpfill"></div></div>
+          </div>
+        </div>
+        <button id="btnlogout">LOGOUT</button>
+      </div>
+    </div>
+    <div id="soundbar" class="hidden">
+      <span>SOUND</span>
+      <label>MUSIK <input type="range" id="volmusic" min="0" max="100" value="50" aria-label="Volume musik"></label>
+      <label>SFX <input type="range" id="volsfx" min="0" max="100" value="80" aria-label="Volume efek suara"></label>
+      <button id="btnmute2">MUTE</button>
+      <span style="letter-spacing:.06em;text-transform:none">Musik &amp; SFX orisinal prosedural, bebas lisensi</span>
+    </div>
+    <div id="pstiles" role="tablist" aria-label="Menu utama">
+      <button class="pstile t-survival focus" data-tile="survival" aria-label="Survival">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="24" r="13"/><path d="M24 4v9M24 35v9M4 24h9M35 24h9"/><circle cx="24" cy="24" r="2.6" fill="#fff" stroke="none"/></svg>
+        <span class="pstilelabel">Survival</span>
+      </button>
+      <button class="pstile t-creative" data-tile="creative" aria-label="Creative">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M24 5l16 9v20l-16 9-16-9V14z"/><path d="M8 14l16 9 16-9M24 23v20"/></svg>
+        <span class="pstilelabel">Creative</span>
+      </button>
+      <button class="pstile t-map" data-tile="map" aria-label="Pilih Map">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><path d="M24 43C24 43 10 29 10 18a14 14 0 1 1 28 0C38 29 24 43 24 43z"/><circle cx="24" cy="18" r="5.5"/></svg>
+        <span class="pstilelabel">Pilih Map</span>
+      </button>
+      <button class="pstile t-multiplayer" data-tile="multiplayer" aria-label="Multiplayer Online">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="24" cy="24" r="17"/><ellipse cx="24" cy="24" rx="8" ry="17"/><path d="M7 24h34"/></svg>
+        <span class="pstilelabel">Multiplayer Online</span>
+      </button>
+      <button class="pstile t-marketplace" data-tile="marketplace" aria-label="Marketplace">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h5l4 23h22l4-16H12"/><circle cx="16" cy="40" r="3"/><circle cx="34" cy="40" r="3"/></svg>
+        <span class="pstilelabel">Marketplace</span>
+      </button>
+      <button class="pstile t-leaderboard" data-tile="leaderboard" aria-label="Leaderboard">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h20v10q0 9-10 11-10-2-10-11z"/><path d="M14 10H8q0 9 8 10M34 10h6q0 9-8 10M24 27v7M15 41h18M19 34h10v7H19z"/></svg>
+        <span class="pstilelabel">Leaderboard</span>
+      </button>
+      <button class="pstile t-profile" data-tile="profile" aria-label="Profile">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="24" cy="16" r="8"/><path d="M7 42q3-13 17-13t17 13"/></svg>
+        <span class="pstilelabel">Profile</span>
+      </button>
+      <button class="pstile t-squads" data-tile="squads" aria-label="Join Squads">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="17" cy="17" r="7"/><path d="M4 41q2-12 13-12t13 12"/><circle cx="34" cy="19" r="5.5"/><path d="M32 30q10-1 12 11"/></svg>
+        <span class="pstilelabel">Join Squads</span>
+      </button>
+      <button class="pstile t-security" data-tile="security" aria-label="Security">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l15 6v13q0 13-15 21Q9 36 9 23V10z"/><path d="M17 24l5 5 9-10"/></svg>
+        <span class="pstilelabel">Security</span>
+      </button>
+    </div>
+    <div id="psmain">
+      <div id="psinfo">
+        <div id="pskicker">OPERATION BLACKOUT</div>
+        <div id="psinfotitle">Survival</div>
+        <p id="psinfodesc"></p>
+        <button id="btnstart">DEPLOY ▸</button>
+        <div id="pshint">← → PILIH MENU · ENTER BUKA</div>
+      </div>
+      <div id="pspanels">
+        <div class="pspanel" data-panel="survival">
+          <div class="modelabel" id="difflabel">TINGKAT KESULITAN</div>
+          <div class="diffrow" id="diffrow">
+      <button data-diff="0">RECRUIT</button><button data-diff="1" class="sel">VETERAN</button><button data-diff="2">BLACK OPS</button>
+    </div>
+          <p class="pspaneltext">Lima wave musuh di map pilihanmu. Cover bisa dihancurkan, <b>barel merah</b> meledak berantai, dan mobil serta motor di jalan bisa kamu setir untuk menerobos posisi musuh. Menang untuk membuka endless, kumpulkan coin dan XP di setiap kill.</p>
+          <div class="controls">
+            <b>W A S D / STICK</b><span>Gerak · Shift atau dorong stick penuh untuk sprint · Space lompat · C crouch</span>
+            <b>MOUSE / GESER</b><span>Lihat sekeliling · Klik atau FIRE menembak · Klik kanan / AIM membidik</span>
+            <b>1–8 / Q · R · G</b><span>Ganti senjata · Reload · Lempar granat frag</span>
+            <b>E · KENDARAAN</b><span>Naik/turun mobil &amp; motor · WASD menyetir · Space drift · H klakson</span>
+          </div>
+        </div>
+        <div class="pspanel hidden" data-panel="creative">
+          <p class="pspaneltext">Sandbox bebas tanpa tekanan: <b>god mode</b>, ammo tak terbatas, terbang keliling map, bangun cover, spawn musuh, dan spawn mobil atau motor untuk jalan-jalan di Bundaran HI.</p>
+          <div class="controls">
+            <b>F</b><span>Terbang on/off · Space naik · C turun</span>
+            <b>B · N</b><span>Bangun cover · Ganti tipe bangunan</span>
+            <b>E · X</b><span>Spawn musuh (dekat kendaraan: naik) · Bersihkan musuh</span>
+            <b>V · SHIFT+V</b><span>Spawn mobil · Spawn motor di depanmu</span>
+          </div>
+        </div>
+        <div class="pspanel hidden" data-panel="map">
+          <button id="btnmap" aria-haspopup="dialog" aria-label="Pilih map">
+      <span class="bm-thumb">
+        <svg id="thumb-ruins" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="100" fill="#7d6a52"/><circle cx="126" cy="52" r="15" fill="#e8c188" opacity=".6"/><path fill="#38312a" d="M4 100V34l10-6 6 10 8-4v66zM34 100V52l12-9 7 7 10-2v52zM112 100V44l11-8 6 9 9-4v59zM140 100V60l10-6 10 4v42z"/><path fill="#1d1913" d="M0 92h160v8H0z"/><path fill="#453b2f" d="M62 92v-16l8 4 6-8 7 6 5-3v17z"/><rect x="94" y="78" width="8" height="14" rx="1" fill="#b3271a"/><rect x="16" y="48" width="5" height="7" fill="#ffb02e" opacity=".85"/><rect x="120" y="56" width="5" height="7" fill="#ffb02e" opacity=".7"/></svg>
+        <svg id="thumb-hi" class="hidden" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="100" fill="#7d97a3"/><path fill="#46525c" d="M0 78V26h16v52zM20 78V14h15v64zM124 78V10h16v68zM144 78V34h16v44z"/><path fill="#3a3d3a" d="M0 100V78h160v22z"/><ellipse cx="80" cy="76" rx="42" ry="10" fill="#2e2c28"/><ellipse cx="80" cy="76" rx="42" ry="10" fill="none" stroke="#e8e2d4" stroke-width="1.6" stroke-dasharray="6 5" opacity=".7"/><ellipse cx="80" cy="75" rx="27" ry="6.5" fill="#3f6b4f"/><ellipse cx="80" cy="74" rx="18" ry="4.5" fill="#4d7d8a"/><g fill="#201d18"><rect x="75" y="66" width="10" height="7"/><rect x="78" y="54" width="4" height="13"/><circle cx="78" cy="49" r="2.4"/><circle cx="83" cy="49" r="2.4"/><path d="M77 53l-6-5 1.4-2 5.4 4.4zM84 53l6-5-1.4-2-5.4 4.4z"/></g><path stroke="#cfe4ea" stroke-width="1.6" fill="none" opacity=".85" d="M72 72q-4-8-10-10M88 72q4-8 10-10"/></svg>
+      </span>
+      <span class="bm-main">
+        <span class="bm-label">MAP TERPILIH</span>
+        <span class="bm-name" id="btnmapname">KOTA RERUNTUHAN</span>
+        <span class="bm-meta" id="btnmapmeta">Arena tertutup · 100 × 100 m · tanpa NPC warga</span>
+      </span>
+      <span class="bm-cta">PILIH MAP ▸</span>
+    </button>
+          <p class="pspaneltext" style="margin-top:14px">Map terpilih berlaku untuk Survival, Creative, dan server bot lokal. Di multiplayer online, map ditentukan host dan tamu mengikuti.</p>
+        </div>
+        <div class="pspanel hidden" data-panel="multiplayer">
+          <div class="serverbox">
+      <div class="srvtitle">MULTIPLAYER ONLINE <span>/</span> KODE ROOM</div>
+      <div class="srvgrid">
+        <input id="playername" maxlength="14" placeholder="Nama pemain" aria-label="Nama pemain" autocomplete="off">
+      </div>
+      <div class="srvgrid">
+        <input id="srvname" maxlength="26" value="Sector 7 Squad" aria-label="Nama server">
+        <select id="srvmax" aria-label="Maksimal pemain">
+          <option value="2">2 pemain</option><option value="3">3 pemain</option>
+          <option value="4" selected>4 pemain</option><option value="5">5 pemain</option>
+        </select>
+      </div>
+      <div class="srvbtns"><button class="srvbtn" id="btncreateonline">+ BUAT ROOM ONLINE</button></div>
+      <div class="joinrow">
+        <input id="joincode" maxlength="8" placeholder="KODE ROOM · BLK-XXXX" aria-label="Kode room" autocapitalize="characters" autocomplete="off">
+        <button class="srvbtn alt" id="btnjoinsrv">GABUNG ONLINE</button>
+      </div>
+      <div id="netstatus"></div>
+      <p class="srvnote">Online sungguhan antarperangkat lewat WebRTC (PeerJS), tanpa server game terpisah. Host membuat room, teman gabung pakai kode atau link. Co-op melawan wave yang sama, tembakan antar pemain ikut melukai, yang mati respawn. Host jangan keluar di tengah game.</p>
+      <div id="lobbymsg"></div>
+      <div id="lobby" class="hidden">
+        <div id="lobbyname">Sector 7 Squad</div>
+        <div id="lobbymeta">SURVIVAL · VETERAN</div>
+        <div id="lobbycode">BLK-0000</div>
+        <div id="lobbyplayers"></div>
+        <div class="srvbtns">
+          <button class="srvbtn" id="btnstartserver">MULAI GAME ▸</button>
+          <button class="srvbtn alt" id="btncopycode">SALIN KODE</button>
+          <button class="srvbtn alt hidden" id="btnsharelink">BAGIKAN LINK</button>
+          <button class="srvbtn alt" id="btnleaveserver">KELUAR</button>
+        </div>
+      </div>
+      <div class="srvdivider"></div>
+      <div class="srvtitle">SERVER LOKAL <span>/</span> SQUAD BOT <span class="offtag">OFFLINE</span></div>
+      <div class="srvbtns"><button class="srvbtn alt" id="btncreatesrv">+ BUAT SERVER LOKAL (BOT)</button></div>
+      <div class="presetlabel">ROOM BOT LOKAL · SIAP GABUNG</div>
+      <button class="preset" data-name="Ruang Latihan Alpha" data-mode="survival" data-map="ruins" data-diff="0" data-max="4" data-players="3"><span>Ruang Latihan Alpha<small>SURVIVAL · KOTA RERUNTUHAN · RECRUIT · 2 BOT MENEMANI</small></span><span class="join">GABUNG ▸</span></button>
+      <button class="preset" data-name="Sandbox Bundaran HI" data-mode="creative" data-map="hi" data-diff="1" data-max="5" data-players="3"><span>Sandbox Bundaran HI<small>CREATIVE · BUNDARAN HI · TERBANG &amp; BANGUN · 2 BOT MENEMANI</small></span><span class="join">GABUNG ▸</span></button>
+      <button class="preset" data-name="Black Ops Bundaran HI" data-mode="survival" data-map="hi" data-diff="2" data-max="5" data-players="4"><span>Black Ops Bundaran HI<small>SURVIVAL · BUNDARAN HI · BLACK OPS · 3 BOT MENEMANI</small></span><span class="join">GABUNG ▸</span></button>
+      <p class="srvnote">Server lokal berjalan di perangkat ini saja: slot pemain lain diisi bot squad yang benar-benar bertarung bersamamu di arena. Untuk main dengan teman dari perangkat lain, pakai Multiplayer Online di atas.</p>
+    </div>
+        </div>
+        <div class="pspanel hidden" data-panel="marketplace">
+          <p class="pspaneltext" id="psmarketinfo">Belanja senjata premium pakai coin.</p>
+          <button class="psopenbtn" id="btnmarket">BUKA MARKETPLACE</button>
+        </div>
+        <div class="pspanel hidden" data-panel="leaderboard">
+          <p class="pspaneltext" id="psboardinfo">Peringkat skor terbaik, level, dan rank.</p>
+          <button class="psopenbtn" id="btnboard">BUKA LEADERBOARD</button>
+        </div>
+        <div class="pspanel hidden" data-panel="profile">
+          <p class="pspaneltext" id="psprofileinfo">Username, border avatar, dan statistik tempur.</p>
+          <button class="psopenbtn" id="btnprofile">BUKA PROFILE</button>
+        </div>
+        <div class="pspanel hidden" data-panel="squads">
+          <p class="pspaneltext" id="pssquadinfo">Gabung squad atau buat squad sendiri.</p>
+          <button class="psopenbtn" id="btnsquads">BUKA SQUADS</button>
+        </div>
+        <div class="pspanel hidden" data-panel="security">
+          <p class="pspaneltext" id="pssecurityinfo">Email, password, 2FA, dan log history.</p>
+          <button class="psopenbtn" id="btnsecurity">BUKA SECURITY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet hidden" id="login">
+  <div class="sheetbox">
+    <div class="kicker">OPERATION BLACKOUT</div>
+    <div class="sheettitle">LOGIN <span>GAME</span></div>
+    <div class="sheetsub">Profil, coin, senjata, level, dan rank tersimpan di perangkat ini.</div>
+    <div class="logintabs" id="logintabs">
+      <button data-tab="gmail" class="sel">GMAIL</button>
+      <button data-tab="manual">MANUAL</button>
+    </div>
+    <form class="loginform" id="gmailform">
+      <label for="gmailaddr">ALAMAT GMAIL</label>
+      <input id="gmailaddr" type="email" placeholder="nama@gmail.com" autocomplete="email" inputmode="email">
+      <label for="gmailname">NAMA TAMPILAN</label>
+      <input id="gmailname" maxlength="14" placeholder="Nama pemain" autocomplete="nickname">
+      <button class="loginbtn alt" type="submit"><span class="gmark">G</span>LOGIN DENGAN GMAIL</button>
+    </form>
+    <form class="loginform hidden" id="manualform">
+      <label for="manualuser">USERNAME</label>
+      <input id="manualuser" maxlength="14" placeholder="Username" autocomplete="username" autocapitalize="none">
+      <label for="manualpass">PASSWORD</label>
+      <input id="manualpass" type="password" placeholder="Password" autocomplete="current-password">
+      <button class="loginbtn" type="submit" id="manualsubmit">LOGIN</button>
+      <button class="loginlink" type="button" id="manualtoggle">Belum punya akun? Registrasi manual</button>
+    </form>
+    <div id="loginmsg"></div>
+    <button class="loginlink" id="btnguest">Main sebagai tamu</button>
+    <p class="loginnote">Hosting game ini statis tanpa server akun, jadi profil disimpan lokal di browser/APK perangkat ini. Login Gmail membuat profil lokal dengan alamat Gmail kamu, bukan masuk ke akun Google sungguhan.</p>
+  </div>
+</div>
+
+<div class="sheet hidden" id="market">
+  <div class="sheetbox">
+    <div class="sheethead">
+      <div>
+        <div class="sheettitle">MARKET<span>PLACE</span></div>
+        <div class="sheetsub" id="marketbalance">SALDO 0 COIN</div>
+      </div>
+      <button class="sheetclose" id="btnmarketclose" aria-label="Tutup marketplace">✕</button>
+    </div>
+    <div id="marketgrid"></div>
+    <div id="marketmsg"></div>
+    <p class="loginnote">Coin didapat dari kill musuh, menyelesaikan wave, dan menang. Senjata yang dibeli langsung muncul di bar pilihan senjata. Di mode Creative semua senjata bisa dicoba gratis.</p>
+  </div>
+</div>
+
+<div class="sheet hidden" id="board">
+  <div class="sheetbox">
+    <div class="sheethead">
+      <div>
+        <div class="sheettitle">LEADER<span>BOARD</span></div>
+        <div class="sheetsub">SKOR TERBAIK · LEVEL · RANK</div>
+      </div>
+      <button class="sheetclose" id="btnboardclose" aria-label="Tutup leaderboard">✕</button>
+    </div>
+    <div id="boardlist" style="margin-top:14px"></div>
+    <p class="loginnote">Peringkat menggabungkan akun di perangkat ini, rival bot yang skornya bisa kamu lampaui, dan pemain room saat multiplayer.</p>
+  </div>
+</div>
+
+<div class="sheet hidden" id="profilesheet">
+  <div class="sheetbox">
+    <div class="sheethead">
+      <div>
+        <div class="sheettitle">PRO<span>FILE</span></div>
+        <div class="sheetsub" id="profilesub">LV 1 · ROOKIE</div>
+      </div>
+      <button class="sheetclose" id="btnprofileclose" aria-label="Tutup profile">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:16px">
+      <div id="avatarbig" class="bav" style="width:76px;height:76px;border-radius:50%;background:#e8a33d;color:#171410;font-family:Impact,sans-serif;font-size:38px;display:flex;align-items:center;justify-content:center;border:4px solid #8d8268;flex:0 0 auto">?</div>
+      <div style="flex:1;min-width:0">
+        <div id="profilebigname" style="font-family:Impact,sans-serif;font-size:30px;letter-spacing:.1em;color:#f5eedd">PEMAIN</div>
+        <div id="profilesquad" style="font-size:12.5px;letter-spacing:.2em;color:#e8a33d">BELUM JOIN SQUAD</div>
+        <div id="xpbar" style="max-width:none"><div id="xpfill2" style="height:100%;width:0;background:linear-gradient(90deg,#e8a33d,#f0b45a)"></div></div>
+      </div>
+    </div>
+    <div class="statgrid" id="profilestats"></div>
+    <div class="secblock">
+      <h3>GANTI USERNAME</h3>
+      <label for="newusername">USERNAME BARU</label>
+      <input id="newusername" maxlength="14" placeholder="Username baru" autocomplete="nickname">
+      <button class="secbtn" id="btnsaveusername">SIMPAN USERNAME</button>
+    </div>
+    <div class="secblock">
+      <h3>BORDER AVATAR</h3>
+      <p>Border terbuka dari level/rank atau dibeli pakai coin. Ketuk untuk memakai atau membeli.</p>
+      <div class="bordergrid" id="bordergrid"></div>
+    </div>
+    <div class="secblock">
+      <h3>SENJATA DIMILIKI</h3>
+      <div class="chiprow" id="ownedweapons"></div>
+    </div>
+    <div id="profilemsg" style="min-height:20px;font-size:14px;color:#ff7a5e;margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="sheet hidden" id="squadsheet">
+  <div class="sheetbox">
+    <div class="sheethead">
+      <div>
+        <div class="sheettitle">JOIN <span>SQUADS</span></div>
+        <div class="sheetsub" id="squadsub">PILIH SQUAD ATAU BUAT SENDIRI</div>
+      </div>
+      <button class="sheetclose" id="btnsquadclose" aria-label="Tutup squads">✕</button>
+    </div>
+    <div id="squadlist"></div>
+    <div class="secblock">
+      <h3>BUAT SQUAD SENDIRI</h3>
+      <label for="newsquadname">NAMA SQUAD</label>
+      <input id="newsquadname" maxlength="24" placeholder="Contoh: Garuda Night Ops">
+      <button class="secbtn" id="btncreatesquad">BUAT &amp; JOIN SQUAD</button>
+    </div>
+    <div id="squadmsg" style="min-height:20px;font-size:14px;color:#ff7a5e;margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="sheet hidden" id="securitysheet">
+  <div class="sheetbox">
+    <div class="sheethead">
+      <div>
+        <div class="sheettitle">SECU<span>RITY</span></div>
+        <div class="sheetsub" id="securitysub">EMAIL · PASSWORD · 2FA · LOG</div>
+      </div>
+      <button class="sheetclose" id="btnsecurityclose" aria-label="Tutup security">✕</button>
+    </div>
+    <div class="secblock">
+      <h3>EMAIL</h3>
+      <p id="currentemail">Email saat ini: -</p>
+      <label for="newemail">EMAIL BARU</label>
+      <input id="newemail" type="email" placeholder="nama@email.com" autocomplete="email" inputmode="email">
+      <button class="secbtn" id="btnsaveemail">GANTI EMAIL</button>
+    </div>
+    <div class="secblock">
+      <h3>PASSWORD</h3>
+      <label for="oldpass">PASSWORD LAMA</label>
+      <input id="oldpass" type="password" placeholder="Password lama" autocomplete="current-password">
+      <label for="newpass">PASSWORD BARU</label>
+      <input id="newpass" type="password" placeholder="Password baru" autocomplete="new-password">
+      <label for="newpass2">ULANGI PASSWORD BARU</label>
+      <input id="newpass2" type="password" placeholder="Ulangi password baru" autocomplete="new-password">
+      <button class="secbtn" id="btnsavepass">GANTI PASSWORD</button>
+    </div>
+    <div class="secblock">
+      <h3>2FA AUTHENTICATOR (TOTP)</h3>
+      <p id="totpstatus">2FA belum aktif.</p>
+      <div id="qrbox">
+        <canvas id="qrcanvas" width="290" height="290"></canvas>
+        <p>Scan QR dengan Google Authenticator / aplikasi TOTP lain, atau masukkan secret manual:</p>
+        <div id="totpsecret"></div>
+      </div>
+      <label for="totpcode">KODE 6 DIGIT</label>
+      <input id="totpcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="secbtn" id="btntotpsetup">AKTIFKAN 2FA</button>
+        <button class="secbtn danger hidden" id="btntotpdisable">NONAKTIFKAN 2FA</button>
+      </div>
+    </div>
+    <div class="secblock">
+      <h3>LOG HISTORY</h3>
+      <div id="loglist"></div>
+    </div>
+    <div id="securitymsg" style="min-height:20px;font-size:14px;color:#ff7a5e;margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="sheet hidden" id="mapsheet" role="dialog" aria-label="Menu pilih map">
+  <div class="sheetbox">
+    <div class="sheethead">
+      <div>
+        <div class="sheettitle">PILIH <span>MAP</span></div>
+        <div class="sheetsub">DUA ZONA TEMPUR · KETUK KARTU UNTUK MEMILIH</div>
+      </div>
+      <button class="sheetclose" id="btnmapclose" aria-label="Tutup menu pilih map">✕</button>
+    </div>
+    <div class="mapgrid" id="mapgrid">
+      <button class="mapcard sel" data-map="ruins" aria-pressed="true">
+        <span class="mappreview">
+          <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><linearGradient id="ruinSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f45"/><stop offset=".55" stop-color="#8a7355"/><stop offset="1" stop-color="#c99a63"/></linearGradient></defs>
+            <rect width="400" height="220" fill="url(#ruinSky)"/>
+            <circle cx="318" cy="116" r="36" fill="#e8c188" opacity=".5"/>
+            <path fill="#57503f" opacity=".85" d="M0 168V84h34v84zM40 168V64h26l8 14v90zM84 168V96h30v72zM286 168V72h30v96zM322 168V92h24l10 12v64zM362 168V58h38v110z"/>
+            <path fill="#38312a" d="M8 198V70l16-10 10 18 14-6v126z"/>
+            <path fill="#2c2620" d="M58 198V96l22-16 12 12 18-4v110z"/>
+            <path fill="#332b23" d="M300 198V84l18-14 10 16 16-8v120z"/>
+            <path fill="#26201a" d="M348 198V112l20-12 12 10 14-4v92z"/>
+            <g fill="#141210"><rect x="18" y="92" width="9" height="13"/><rect x="34" y="118" width="9" height="13"/><rect x="70" y="112" width="9" height="13"/><rect x="88" y="140" width="9" height="13"/><rect x="312" y="104" width="9" height="13"/><rect x="358" y="130" width="9" height="13"/></g>
+            <g fill="#ffb02e" opacity=".8"><rect x="18" y="140" width="9" height="13"/><rect x="328" y="140" width="9" height="13"/></g>
+            <circle cx="86" cy="64" r="17" fill="#241f19" opacity=".32"/><circle cx="106" cy="46" r="12" fill="#241f19" opacity=".28"/><circle cx="330" cy="58" r="14" fill="#241f19" opacity=".3"/>
+            <path stroke="#171410" stroke-width="3" fill="none" d="M134 198l6-66M140 132l-17 9M140 132l19 7"/>
+            <path fill="#1d1913" d="M0 196h400v24H0z"/>
+            <path fill="#453b2f" d="M150 198v-36l14 8 10-15 12 11 10-6v38z"/>
+            <path fill="#57493a" d="M118 198l19-13 21 13zM240 198l23-15 25 15z"/>
+            <g><rect x="214" y="168" width="17" height="30" rx="2" fill="#b3271a"/><rect x="214" y="177" width="17" height="3" fill="#7e1a10"/><rect x="214" y="187" width="17" height="3" fill="#7e1a10"/></g>
+          </svg>
+          <span class="maptype">ARENA TERTUTUP</span>
+          <span class="mapcheck">✓ TERPILIH</span>
+        </span>
+        <span class="mapbody" style="display:block">
+          <span class="mapname" style="display:block">KOTA RERUNTUHAN</span>
+          <span class="maploc" style="display:block">SECTOR 7 · ZONA PERANG KOTA</span>
+          <span class="mapdesc" style="display:block">Blok kota yang hancur lebur: gang sempit, cover rapat yang bisa dihancurkan, mobil dan tanki bahan bakar, plus barel merah yang meledak berantai. Jarak tembak pendek, tempo cepat, tidak ada tempat yang benar-benar aman.</span>
+          <span class="mapspecs" style="display:grid">
+            <span><span class="k" style="display:block">TIPE MAP</span><span class="v" style="display:block">Arena tertutup</span></span>
+            <span><span class="k" style="display:block">UKURAN AREA</span><span class="v" style="display:block">100 × 100 m</span></span>
+            <span><span class="k" style="display:block">NPC WARGA</span><span class="v" style="display:block">Tidak ada</span></span>
+            <span><span class="k" style="display:block">MUSUH</span><span class="v" style="display:block">5 wave · 8–20 / wave</span></span>
+          </span>
+          <span class="mappick"><span class="off">KETUK UNTUK MEMILIH</span><span class="on">✓ MAP AKTIF</span></span>
+        </span>
+      </button>
+      <button class="mapcard" data-map="hi" aria-pressed="false">
+        <span class="mappreview">
+          <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><linearGradient id="hiSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f8b99"/><stop offset=".6" stop-color="#b3a88d"/><stop offset="1" stop-color="#d9b47e"/></linearGradient></defs>
+            <rect width="400" height="220" fill="url(#hiSky)"/>
+            <circle cx="64" cy="50" r="23" fill="#f0d9a8" opacity=".65"/>
+            <path fill="#46525c" d="M0 170V54h34v116zM38 170V86h26v84z"/>
+            <path fill="#39434d" d="M68 170V40h30v130z"/>
+            <path fill="#39434d" d="M302 170V32h32v138z"/>
+            <path fill="#46525c" d="M338 170V68h28v102zM370 170V98h30v72z"/>
+            <g fill="#d9e2e8" opacity=".55"><rect x="76" y="54" width="6" height="8"/><rect x="86" y="54" width="6" height="8"/><rect x="76" y="72" width="6" height="8"/><rect x="86" y="90" width="6" height="8"/><rect x="76" y="108" width="6" height="8"/><rect x="310" y="48" width="6" height="8"/><rect x="320" y="48" width="6" height="8"/><rect x="310" y="66" width="6" height="8"/><rect x="320" y="84" width="6" height="8"/><rect x="310" y="102" width="6" height="8"/><rect x="8" y="70" width="6" height="8"/><rect x="18" y="88" width="6" height="8"/><rect x="346" y="84" width="6" height="8"/><rect x="346" y="102" width="6" height="8"/></g>
+            <g><rect x="81" y="22" width="2.6" height="18" fill="#2c343c"/><rect x="84" y="22" width="15" height="5" fill="#c1271b"/><rect x="84" y="27" width="15" height="5" fill="#f5eedd"/></g>
+            <path fill="#3a3d3a" d="M0 220V170h400v50z"/>
+            <path fill="#2e2c28" d="M148 220l36-54h32l36 54z"/>
+            <path fill="#c96a1e" opacity=".9" d="M196 220l5-54h7l3 54z"/>
+            <g fill="#e8e2d4" opacity=".8"><path d="M176 214l3-12h4l-1 12z"/><path d="M184 196l2-9h4l-1 9z"/><path d="M226 214l-3-12h-4l1 12z"/><path d="M218 196l-2-9h-4l1 9z"/></g>
+            <ellipse cx="200" cy="160" rx="88" ry="20" fill="#2e2c28"/>
+            <ellipse cx="200" cy="160" rx="88" ry="20" fill="none" stroke="#e8e2d4" stroke-width="2" stroke-dasharray="10 8" opacity=".65"/>
+            <ellipse cx="200" cy="158" rx="59" ry="13" fill="#3f6b4f"/>
+            <ellipse cx="200" cy="156" rx="41" ry="9" fill="#4d7d8a"/>
+            <path stroke="#cfe4ea" stroke-width="2.4" fill="none" opacity=".85" d="M186 152q-8-16-21-20M214 152q8-16 21-20M193 150q-4-14-12-20M207 150q4-14 12-20"/>
+            <g fill="#201d18"><rect x="189" y="141" width="22" height="12"/><rect x="195" y="117" width="10" height="26"/><circle cx="196" cy="105" r="4.2"/><circle cx="205" cy="105" r="4.2"/><path d="M192 117l2-9 3 1-1 8zM209 117l-2-9-3 1 1 8z"/><path d="M194 109l-10-8 2-3.4 9 7.4zM207 109l10-8-2-3.4-9 7.4z"/></g>
+            <g><rect x="112" y="152" width="4" height="34" fill="#2c343c"/><rect x="99" y="129" width="30" height="23" fill="#1d4e89"/><text x="114" y="145" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#ffffff" text-anchor="middle">MRT</text></g>
+            <g><rect x="262" y="178" width="54" height="20" rx="4" fill="#e8e2d4"/><rect x="262" y="188" width="54" height="6" fill="#c96a1e"/><rect x="268" y="182" width="42" height="5" fill="#2c343c"/><circle cx="275" cy="200" r="4" fill="#171410"/><circle cx="303" cy="200" r="4" fill="#171410"/></g>
+            <g fill="#2f4a38"><circle cx="128" cy="176" r="11"/><circle cx="146" cy="184" r="9"/><circle cx="338" cy="180" r="10"/></g>
+          </svg>
+          <span class="maptype">OPEN MAP</span>
+          <span class="mapcheck">✓ TERPILIH</span>
+        </span>
+        <span class="mapbody" style="display:block">
+          <span class="mapname" style="display:block">BUNDARAN HI</span>
+          <span class="maploc" style="display:block">DKI JAKARTA · INDONESIA</span>
+          <span class="mapdesc" style="display:block">Bundaran ikonik Ibu Kota: Monumen Selamat Datang dan air mancur di tengah, jalur busway TransJakarta, halte MRT, dan gedung-gedung tinggi Sudirman–Thamrin. Area terbuka luas, warga Jakarta berlalu-lalang, garis tembak panjang.</span>
+          <span class="mapspecs" style="display:grid">
+            <span><span class="k" style="display:block">TIPE MAP</span><span class="v" style="display:block">Open map</span></span>
+            <span><span class="k" style="display:block">UKURAN AREA</span><span class="v" style="display:block">176 × 176 m</span></span>
+            <span><span class="k" style="display:block">NPC WARGA</span><span class="v" style="display:block">19 warga Jakarta</span></span>
+            <span><span class="k" style="display:block">MUSUH</span><span class="v" style="display:block">5 wave · 8–20 / wave</span></span>
+          </span>
+          <span class="mappick"><span class="off">KETUK UNTUK MEMILIH</span><span class="on">✓ MAP AKTIF</span></span>
+        </span>
+      </button>
+    </div>
+    <div id="mapmsg"></div>
+    <p class="loginnote">Map terpilih berlaku untuk Survival, Creative, dan server bot lokal. Di multiplayer online, map ditentukan host dan tamu mengikuti pilihan host.</p>
+    <button class="srvbtn" id="btnmapdone">SELESAI ▸</button>
+  </div>
+</div>
+
+<div class="sheet hidden" id="totplogin">
+  <div class="sheetbox" style="width:min(420px,100%)">
+    <div class="kicker">VERIFIKASI 2FA</div>
+    <div class="sheettitle">KODE <span>TOTP</span></div>
+    <div class="sheetsub">Akun ini memakai 2FA. Masukkan kode 6 digit dari aplikasi authenticator.</div>
+    <form class="loginform" id="totpform">
+      <label for="totplogincode">KODE 6 DIGIT</label>
+      <input id="totplogincode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">
+      <button class="loginbtn" type="submit">VERIFIKASI &amp; LOGIN</button>
+      <button class="loginlink" type="button" id="totpcancel">Batal, kembali ke login</button>
+    </form>
+    <div id="totpmsg" style="min-height:20px;font-size:14px;color:#ff7a5e;margin-top:12px"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="pause">
+  <div class="panel">
+    <div class="kicker">TACTICAL PAUSE</div>
+    <h1 style="font-size:clamp(44px,9vw,76px)">HOLD<br><span>POSITION</span></h1>
+    <p class="brief" id="pausestats"></p>
+    <div style="margin-top:18px"><button class="bigbtn" id="btnresume">RESUME ▸</button><button class="bigbtn alt" id="btnrestart1">RESTART</button></div>
+    <div id="pauseextra" class="hidden">
+      <button class="midbtn" id="btnpfly">TERBANG: OFF</button>
+      <button class="midbtn" id="btnpspawn">+ SPAWN MUSUH</button>
+      <button class="midbtn" id="btnpclear">BERSIHKAN MUSUH</button>
+    </div>
+    <div><button class="midbtn" id="btntomenu">MENU UTAMA</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endscreen">
+  <div class="panel">
+    <div class="kicker" id="endkicker">MISSION COMPLETE</div>
+    <h1 id="endtitle" style="font-size:clamp(46px,10vw,84px)">SECTOR<br><span>CLEARED</span></h1>
+    <div id="endstats"></div>
+    <button class="bigbtn" id="btnagain">REDEPLOY ▸</button>
+    <button class="bigbtn alt hidden" id="btnendless">ENDLESS MODE</button>
+    <div><button class="midbtn" id="btnendmenu">MENU UTAMA</button></div>
+  </div>
+</div>
+
+<div id="err"></div>
+</body>
+</html>
